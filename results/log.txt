@@ -1,32 +1,17 @@
 E1  encodings and architectures, target xz
-  angle_sep            floor=8.82e-03  best=4.12e-02  median=4.13e-02  (0.8s/run)
-  angle_sep_general    floor=8.82e-03  best=1.04e-02  median=1.04e-02  (7.5s/run)
-  angle_par_general    floor=4.57e-32  best=8.06e-07  median=1.24e-05  (15.3s/run)
-  bloch_1              floor=6.67e-02  best=4.27e-01  median=4.27e-01  (0.7s/run)
-  bloch_2              floor=2.04e-32  best=1.25e-09  median=3.24e-08  (1.0s/run)
-  bloch_2_z0           floor=2.04e-32  best=4.27e-01  median=4.27e-01  (0.9s/run)
-  bloch_2_general      floor=2.04e-32  best=3.48e-09  median=1.04e-08  (8.4s/run)
+  angle_sep            floor=8.82e-03  best=4.12e-02  median=4.13e-02  (0.7s/run)
+  angle_sep_general    floor=8.82e-03  best=1.04e-02  median=1.04e-02  (7.1s/run)
+  angle_par_general    floor=4.57e-32  best=8.06e-07  median=1.24e-05  (14.8s/run)
+  bloch_1              floor=6.67e-02  best=4.27e-01  median=4.27e-01  (0.6s/run)
+  bloch_2              floor=2.04e-32  best=1.25e-09  median=3.24e-08  (0.9s/run)
+  bloch_2_z0           floor=2.04e-32  best=4.27e-01  median=4.27e-01  (0.8s/run)
+  bloch_2_general      floor=2.04e-32  best=3.48e-09  median=1.04e-08  (8.3s/run)
 E2  trap of circuit C at w = pi/2, gradient descent lr=1
   symmetric_w0   final w=-1.5708  train=1.12e-21  test=1.35e-21
   symmetric_pi2  final w=+1.5708  train=2.51e-01  test=2.83e-01
   plain_pi2      final w=+1.5084  train=2.71e-01  test=2.83e-01
   init sweep: 0.69 of 36 starts reach the solution (theory 2/3)
-E3  exact vs sampled expectations
-  C. two copies, w = -pi/2             shots=10     test MSE mean=9.51e-02
-  C. two copies, w = -pi/2             shots=100    test MSE mean=9.25e-03
-  C. two copies, w = -pi/2             shots=1000   test MSE mean=9.10e-04
-  C. two copies, w = -pi/2             shots=10000  test MSE mean=9.38e-05
-  Bloch 2 copies, general (best run)   shots=10     test MSE mean=9.55e-02
-  Bloch 2 copies, general (best run)   shots=100    test MSE mean=9.32e-03
-  Bloch 2 copies, general (best run)   shots=1000   test MSE mean=9.23e-04
-  Bloch 2 copies, general (best run)   shots=10000  test MSE mean=9.45e-05
-E4  Fourier spectra of encoding gates
-  RY(x), one copy                predicted [0, 1]  max |c| outside = 2.2e-16
-  RY(2x), one rescaled gate      predicted [0, 2]  max |c| outside = 2.6e-16
-  RY(x) W RY(x), re-uploading    predicted [0, 1, 2]  max |c| outside = 3.1e-16
-  RY(x) on 2 wires, parallel     predicted [0, 1, 2]  max |c| outside = 2.7e-16
-  RY(x) on 3 wires, parallel     predicted [0, 1, 2, 3]  max |c| outside = 4.2e-16
-E5  harmonic content of trained models
+E3  harmonic content of trained models
   Target xz                          l=0:0.000  l=1:0.000  l=2:1.000  l=3:0.000  l=4:0.000
   A. Separate angles                 l=0:0.000  l=1:0.002  l=2:0.866  l=3:0.000  l=4:0.081
   Angle, 1x theta, general ansatz    l=0:0.000  l=1:0.003  l=2:0.865  l=3:0.000  l=4:0.081

@@ -1,15 +1,14 @@
 E1  encodings and architectures, target xz
-  angle_sep            floor=8.82e-03  best=4.12e-02  median=4.13e-02  (0.7s/run)
-  angle_sep_general    floor=8.82e-03  best=1.04e-02  median=1.04e-02  (7.1s/run)
+  angle_sep            floor=8.82e-03  best=4.12e-02  median=4.13e-02  (0.8s/run)
+  angle_sep_general    floor=8.82e-03  best=1.04e-02  median=1.04e-02  (7.8s/run)
   angle_par_general    floor=4.57e-32  best=8.06e-07  median=1.24e-05  (14.8s/run)
-  bloch_1              floor=6.67e-02  best=4.27e-01  median=4.27e-01  (0.6s/run)
-  bloch_2              floor=2.04e-32  best=1.25e-09  median=3.24e-08  (0.9s/run)
-  bloch_2_z0           floor=2.04e-32  best=4.27e-01  median=4.27e-01  (0.8s/run)
-  bloch_2_general      floor=2.04e-32  best=3.48e-09  median=1.04e-08  (8.3s/run)
+  bloch_1              floor=6.67e-02  best=4.27e-01  median=4.27e-01  (0.7s/run)
+  bloch_2              floor=2.04e-32  best=1.25e-09  median=3.24e-08  (1.0s/run)
+  bloch_2_z0           floor=2.04e-32  best=4.27e-01  median=4.27e-01  (1.0s/run)
+  bloch_2_general      floor=2.04e-32  best=3.48e-09  median=1.04e-08  (8.4s/run)
 E2  trap of circuit C at w = pi/2, gradient descent lr=1
-  symmetric_w0   final w=-1.5708  train=1.12e-21  test=1.35e-21
-  symmetric_pi2  final w=+1.5708  train=2.51e-01  test=2.83e-01
-  plain_pi2      final w=+1.5084  train=2.71e-01  test=2.83e-01
+  w0             final w=-1.5708  train=1.82e-22  test=2.12e-22
+  pi2            final w=+1.5084  train=2.71e-01  test=2.83e-01
   init sweep: 0.69 of 36 starts reach the solution (theory 2/3)
 E3  harmonic content of trained models
   Target xz                          l=0:0.000  l=1:0.000  l=2:1.000  l=3:0.000  l=4:0.000

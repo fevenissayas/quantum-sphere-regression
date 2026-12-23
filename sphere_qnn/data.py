@@ -29,16 +29,10 @@ class Dataset:
     y_test: np.ndarray
 
 
-def make_dataset(target="xz", n_train=128, n_test=1024, seed=0, symmetric=False):
-    """symmetric=True pairs each training point with its mirror across x = 0 (slide 33)."""
+def make_dataset(target="xz", n_train=128, n_test=1024, seed=0):
     g = TARGETS[target]
     rng = np.random.default_rng(seed)
-    if symmetric:
-        th, ph = sample_sphere(n_train // 2, rng)
-        theta_tr = np.concatenate([th, th])
-        phi_tr = np.concatenate([ph, np.mod(np.pi - ph, 2 * np.pi)])
-    else:
-        theta_tr, phi_tr = sample_sphere(n_train, rng)
+    theta_tr, phi_tr = sample_sphere(n_train, rng)
     theta_te, phi_te = sample_sphere(n_test, rng)
     return Dataset(
         target=target,

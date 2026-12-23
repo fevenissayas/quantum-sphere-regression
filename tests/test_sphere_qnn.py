@@ -1,4 +1,4 @@
-"""Checks of the analytic claims in the report."""
+"""Checks of the analytic properties of the encodings and circuits."""
 
 import numpy as np
 import pennylane as qml
@@ -23,7 +23,7 @@ def test_bloch_encoding_gives_cartesian_coordinates():
     np.testing.assert_allclose(np.array(bloch(THETA, PHI)), [X, Y, Z], atol=1e-12)
 
 
-def test_closed_forms_of_slide_35_circuits():
+def test_closed_forms_of_minimal_circuits():
     w = 0.7
     cases = {
         "angle_sep": np.cos(THETA + w) * np.cos(PHI),
@@ -51,17 +51,6 @@ def test_parameter_shift_matches_backprop():
         qnode = build_qnode(spec, diff_method=method)
         grads.append(qml.grad(lambda p: pnp.mean((qnode(th, ph, p) - y) ** 2))(w))
     np.testing.assert_allclose(grads[0], grads[1], atol=1e-10)
-
-
-def test_symmetric_training_set_gives_zero_gradient_at_pi_over_2():
-    data = make_dataset("xz", n_train=128, seed=0, symmetric=True)
-    qnode = build_qnode(MODELS["bloch_2"])
-    th = pnp.array(data.theta_train, requires_grad=False)
-    ph = pnp.array(data.phi_train, requires_grad=False)
-    y = pnp.array(data.y_train, requires_grad=False)
-    w = pnp.array([np.pi / 2], requires_grad=True)
-    g = qml.grad(lambda p: pnp.mean((qnode(th, ph, p) - y) ** 2))(w)
-    assert abs(g[0]) < 1e-12
 
 
 def test_real_harmonics_are_orthonormal():

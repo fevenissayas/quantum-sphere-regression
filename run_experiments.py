@@ -177,11 +177,7 @@ def fig_trap(trap, sweep, path):
     axes[0].set_ylabel("MSE")
     axes[0].set_xticks([-np.pi, -np.pi / 2, 0, np.pi / 2, np.pi], ["-pi", "-pi/2", "0", "pi/2", "pi"])
     axes[0].legend(loc="upper center", bbox_to_anchor=(0.5, -0.2))
-    labels = {
-        "symmetric_w0": "Start w = 0, mirrored training set",
-        "symmetric_pi2": "Start w = pi/2, mirrored training set",
-        "plain_pi2": "Start w = pi/2, plain uniform training set",
-    }
+    labels = {"w0": "Start w = 0", "pi2": "Start w = pi/2"}
     for i, (key, label) in enumerate(labels.items()):
         axes[1].plot(trap[key]["train_curve"], color=SERIES[i], label=label)
         axes[2].plot(trap[key]["w_curve"], color=SERIES[i], label=label)
@@ -190,10 +186,10 @@ def fig_trap(trap, sweep, path):
     axes[1].set_ylabel("Training MSE")
     axes[2].set_ylabel("Angle w (rad)")
     axes[2].axhline(-np.pi / 2, color=INK2, ls="--", lw=1)
-    axes[2].text(len(trap["symmetric_w0"]["w_curve"]) - 1, -np.pi / 2 + 0.12, "solution w = -pi/2",
+    axes[2].text(len(trap["w0"]["w_curve"]) - 1, -np.pi / 2 + 0.12, "solution w = -pi/2",
                  color=INK2, fontsize=7, ha="right")
     axes[1].legend(loc="center right")
-    fig.suptitle("E2  Two-copy circuit C: loss landscape and the trap at w = pi/2 (slides 32-33)",
+    fig.suptitle("E2  Two-copy circuit C: loss landscape and the trap at w = pi/2",
                  x=0.01, ha="left", fontsize=11)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
@@ -253,15 +249,14 @@ def main():
     def best(name):
         return np.array(e1[name]["summary"]["best_params"]).reshape(MODELS[name].param_shape)
 
-    fig_maps("xz", [(MODELS[n].label.split(" (")[0], MODELS[n], best(n))
+    fig_maps("xz", [(MODELS[n].label, MODELS[n], best(n))
                     for n in ["angle_par_general", "bloch_1", "bloch_2", "bloch_2_general"]],
              OUT / "e1_maps.png")
 
     log("E2  trap of circuit C at w = pi/2, gradient descent lr=1")
-    sym = make_dataset("xz", seed=args.seed, symmetric=True)
     trap = {}
-    for key, ds, w0 in [("symmetric_w0", sym, 0.0), ("symmetric_pi2", sym, np.pi / 2), ("plain_pi2", data, np.pi / 2)]:
-        r = train(MODELS["bloch_2"], ds, steps=60, lr=1.0, init=[w0], optimizer="gd", eval_every=10**9)
+    for key, w0 in [("w0", 0.0), ("pi2", np.pi / 2)]:
+        r = train(MODELS["bloch_2"], data, steps=60, lr=1.0, init=[w0], optimizer="gd", eval_every=10**9)
         w_curve = [p[0] for p in r.param_curve]
         trap[key] = {"train_curve": r.train_curve, "w_curve": w_curve, "final_w": w_curve[-1],
                      "final_train": r.final_train, "final_test": r.final_test}
@@ -281,7 +276,7 @@ def main():
     th, ph, w = sphere_grid()
     energies = {"Target xz": harmonic_energy(TARGETS["xz"](*to_cartesian(th, ph)), th, ph, w)}
     for name in ["angle_sep", "angle_sep_general", "angle_par_general", "bloch_1", "bloch_2", "bloch_2_general"]:
-        energies[MODELS[name].label.split(" (")[0]] = harmonic_energy(predict(MODELS[name], best(name), th, ph),
+        energies[MODELS[name].label] = harmonic_energy(predict(MODELS[name], best(name), th, ph),
                                                                        th, ph, w)
     for k, v in energies.items():
         log(f"  {k:<34} " + "  ".join(f"l={l}:{e:.3f}" for l, e in enumerate(v)))

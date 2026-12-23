@@ -1,4 +1,4 @@
-"""Circuits compared in the project: angle vs Bloch encodings (slide 35)."""
+"""Circuits compared in the project: angle vs Bloch-sphere encodings."""
 
 import functools
 import operator
@@ -95,11 +95,11 @@ def bloch_2_general(layers=2):
 MODELS = {
     spec.name: spec
     for spec in [
-        ModelSpec("angle_sep", "A. Separate angles (slide 35)", "angle", 1, 1, 2, (1,), _angle_sep),
+        ModelSpec("angle_sep", "A. Separate angles", "angle", 1, 1, 2, (1,), _angle_sep),
         angle_general(theta_copies=1),
         angle_general(theta_copies=2),
-        ModelSpec("bloch_1", "B. One Bloch copy (slide 35)", "bloch", 1, 1, 1, (1,), _bloch_1),
-        ModelSpec("bloch_2", "C. Two Bloch copies (slide 35)", "bloch", 2, 2, 2, (1,), _bloch_2),
+        ModelSpec("bloch_1", "B. One Bloch copy", "bloch", 1, 1, 1, (1,), _bloch_1),
+        ModelSpec("bloch_2", "C. Two Bloch copies", "bloch", 2, 2, 2, (1,), _bloch_2),
         ModelSpec("bloch_2_z0", "C, first wire only (readout control)", "bloch", 2, 2, 2, (1,), _bloch_2_z0),
         bloch_2_general(),
     ]

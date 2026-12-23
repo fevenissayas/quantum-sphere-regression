@@ -1,7 +1,6 @@
-"""Run experiments E1-E5 and write figures and metrics to results/.
+"""Run experiments E1-E3 and write figures and metrics to results/.
 
-E1 encodings and architectures on xz, E2 the w = pi/2 trap, E3 shot noise,
-E4 Fourier spectra of encoding gates, E5 harmonic content of trained models.
+E1 encodings and architectures on xz, E2 the w = pi/2 trap, E3 harmonic content of trained models.
 """
 
 import argparse
@@ -19,14 +18,7 @@ import numpy as np  # noqa: E402
 import pennylane as qml  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
-from sphere_qnn.analysis import (  # noqa: E402
-    ENCODING_GATES,
-    capacity_floor,
-    fourier_check,
-    harmonic_energy,
-    predicted_spectrum,
-    sphere_grid,
-)
+from sphere_qnn.analysis import capacity_floor, harmonic_energy, sphere_grid  # noqa: E402
 from sphere_qnn.data import TARGETS, make_dataset, to_cartesian  # noqa: E402
 from sphere_qnn.models import MODELS  # noqa: E402
 from sphere_qnn.training import predict, train  # noqa: E402
@@ -208,49 +200,6 @@ def fig_trap(trap, sweep, path):
     plt.close(fig)
 
 
-def fig_shots(shots, path):
-    fig, ax = plt.subplots(figsize=(5.5, 3.4))
-    for i, (name, rec) in enumerate(shots.items()):
-        S = np.array(rec["shots"])
-        vals = np.array(rec["test_mse"])
-        ax.plot(S, vals.mean(axis=1), color=SERIES[i], marker="os"[i], ms=8 - 3 * i, ls="-:"[i], label=name)
-        ax.fill_between(S, vals.min(axis=1), vals.max(axis=1), color=SERIES[i], alpha=0.18, lw=0)
-        ax.axhline(max(rec["exact"], MSE_CLIP), color=SERIES[i], ls=":", lw=1)
-    ax.plot(S, 0.5 / S, color=INK2, ls="--", lw=1, label="Reference slope 1/shots")
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xlabel("Shots per expectation")
-    ax.set_ylabel("Test MSE")
-    ax.set_title("E3  Sampling noise: mean and range over repeats\n(the two models overlap; flat dotted lines = exact MSE)",
-                 loc="left")
-    ax.legend()
-    fig.tight_layout()
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
-
-
-def fig_fourier(fourier, path):
-    names = list(fourier)
-    fig, axes = plt.subplots(1, len(names), figsize=(2.5 * len(names), 2.8), sharey=True)
-    for ax, name in zip(axes, names):
-        coef = np.maximum(np.array(fourier[name]["max_coef"][:6]), 1e-17)
-        k = np.arange(len(coef))
-        allowed = set(fourier[name]["predicted"])
-        ax.bar(k, coef, color=[SERIES[0] if kk in allowed else SERIES[7] for kk in k], width=0.6)
-        ax.set_yscale("log")
-        ax.set_ylim(1e-17, 10)
-        ax.set_xticks(k)
-        ax.set_xlabel("Frequency k")
-        ax.set_title(name, fontsize=8)
-        ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("max |c_k| over random W, M")
-    fig.text(0.01, -0.04, "Blue: frequency predicted by eigenvalue differences.  Red: not predicted (numerically zero).",
-             color=INK2, fontsize=8)
-    fig.tight_layout()
-    fig.savefig(path, dpi=150, bbox_inches="tight")
-    plt.close(fig)
-
-
 def fig_harmonics(energies, path):
     names = list(energies)
     lmax = len(next(iter(energies.values()))) - 1
@@ -328,39 +277,7 @@ def main():
     metrics["E2_trap"]["init_sweep"] = sweep
     fig_trap(trap, sweep, OUT / "e2_trap.png")
 
-    log("E3  exact vs sampled expectations")
-    shot_list = [10, 100, 1000, 10000]
-    repeats = 3 if args.quick else 5
-    shots = {}
-    for label, spec, params in [("C. two copies, w = -pi/2", MODELS["bloch_2"], np.array([-np.pi / 2])),
-                                ("Bloch 2 copies, general (best run)", MODELS["bloch_2_general"],
-                                 best("bloch_2_general"))]:
-        exact = float(np.mean((predict(spec, params, data.theta_test, data.phi_test) - data.y_test) ** 2))
-        vals = []
-        for S in shot_list:
-            row = []
-            for rep in range(repeats):
-                dev = qml.device("default.qubit", wires=spec.n_wires, shots=S, seed=1000 * rep + S)
-                pred = np.asarray(qml.QNode(spec.body, dev)(data.theta_test, data.phi_test, params))
-                row.append(float(np.mean((pred - data.y_test) ** 2)))
-            vals.append(row)
-            log(f"  {label:<36} shots={S:<6} test MSE mean={np.mean(row):.2e}")
-        shots[label] = {"shots": shot_list, "test_mse": vals, "exact": exact}
-    metrics["E3_shots"] = shots
-    fig_shots(shots, OUT / "e3_shot_noise.png")
-
-    log("E4  Fourier spectra of encoding gates")
-    fourier = {}
-    for name, (n, gens) in ENCODING_GATES.items():
-        omega = [int(round(f)) for f in predicted_spectrum(gens)]
-        coef = fourier_check(n, gens, trials=50, seed=args.seed)
-        outside = np.delete(coef, omega)
-        fourier[name] = {"predicted": omega, "max_coef": coef.tolist(), "max_outside": float(outside.max())}
-        log(f"  {name:<30} predicted {omega}  max |c| outside = {outside.max():.1e}")
-    metrics["E4_fourier"] = fourier
-    fig_fourier(fourier, OUT / "e4_fourier.png")
-
-    log("E5  harmonic content of trained models")
+    log("E3  harmonic content of trained models")
     th, ph, w = sphere_grid()
     energies = {"Target xz": harmonic_energy(TARGETS["xz"](*to_cartesian(th, ph)), th, ph, w)}
     for name in ["angle_sep", "angle_sep_general", "angle_par_general", "bloch_1", "bloch_2", "bloch_2_general"]:
@@ -368,8 +285,8 @@ def main():
                                                                        th, ph, w)
     for k, v in energies.items():
         log(f"  {k:<34} " + "  ".join(f"l={l}:{e:.3f}" for l, e in enumerate(v)))
-    metrics["E5_harmonics"] = {k: v.tolist() for k, v in energies.items()}
-    fig_harmonics(energies, OUT / "e5_harmonics.png")
+    metrics["E3_harmonics"] = {k: v.tolist() for k, v in energies.items()}
+    fig_harmonics(energies, OUT / "e3_harmonics.png")
 
     metrics["total_seconds"] = time.perf_counter() - t0
     (OUT / "metrics.json").write_text(json.dumps(metrics, indent=1))

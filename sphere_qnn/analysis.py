@@ -1,4 +1,4 @@
-"""Expressivity analysis: harmonic content, encoding capacity, Fourier spectra of gates."""
+"""Expressivity analysis: harmonic content and encoding capacity."""
 
 import itertools
 from math import factorial
@@ -60,67 +60,3 @@ def capacity_floor(spec, target):
     coef, *_ = np.linalg.lstsq(F * sw[:, None], g * sw, rcond=None)
     return float(np.sum(w * (g - F @ coef) ** 2) / np.sum(w))
 
-
-_I = np.eye(2)
-_Y = np.array([[0, -1j], [1j, 0]])
-
-
-def _kron_all(mats):
-    out = np.array([[1.0 + 0j]])
-    for m in mats:
-        out = np.kron(out, m)
-    return out
-
-
-def parallel_generator(n, scale=0.5):
-    return sum(_kron_all([_Y * scale if k == q else _I for k in range(n)]) for q in range(n))
-
-
-ENCODING_GATES = {
-    "RY(x), one copy": (1, [parallel_generator(1)]),
-    "RY(2x), one rescaled gate": (1, [parallel_generator(1, scale=1.0)]),
-    "RY(x) W RY(x), re-uploading": (1, [parallel_generator(1), parallel_generator(1)]),
-    "RY(x) on 2 wires, parallel": (2, [parallel_generator(2)]),
-    "RY(x) on 3 wires, parallel": (3, [parallel_generator(3)]),
-}
-
-
-def predicted_spectrum(generators):
-    """Non-negative sums of eigenvalue differences, one per encoding block."""
-    omega = {0.0}
-    for H in generators:
-        lam = np.linalg.eigvalsh(H)
-        diffs = {round(a - b, 9) for a in lam for b in lam}
-        omega = {round(o + d, 9) for o in omega for d in diffs}
-    return sorted(f for f in omega if f >= 0)
-
-
-def _haar_unitary(d, rng):
-    A = (rng.normal(size=(d, d)) + 1j * rng.normal(size=(d, d))) / np.sqrt(2)
-    Q, R = np.linalg.qr(A)
-    return Q * (np.diag(R) / np.abs(np.diag(R)))
-
-
-def _random_observable(d, rng):
-    A = rng.normal(size=(d, d)) + 1j * rng.normal(size=(d, d))
-    return (A + A.conj().T) / 2
-
-
-def fourier_check(n_qubits, generators, trials=50, n_points=32, seed=0):
-    """Max |c_k| of f(x) = <M> over random circuits W_0 S(x) W_1 ... |0> and observables M."""
-    rng = np.random.default_rng(seed)
-    d = 2**n_qubits
-    xs = 2 * np.pi * np.arange(n_points) / n_points
-    eig = [np.linalg.eigh(H) for H in generators]
-    max_coef = np.zeros(n_points // 2 + 1)
-    for _ in range(trials):
-        Ws = [_haar_unitary(d, rng) for _ in range(len(generators) + 1)]
-        M = _random_observable(d, rng)
-        f = np.empty(n_points)
-        for i, x in enumerate(xs):
-            psi = Ws[0][:, 0]
-            for (lam, V), W in zip(eig, Ws[1:]):
-                psi = W @ ((V * np.exp(-1j * x * lam)) @ V.conj().T @ psi)
-            f[i] = np.real(psi.conj() @ M @ psi)
-        max_coef = np.maximum(max_coef, np.abs(np.fft.rfft(f)) / n_points)
-    return max_coef

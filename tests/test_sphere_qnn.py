@@ -1,18 +1,10 @@
-"""Checks of the analytic claims in REPORT.md."""
+"""Checks of the analytic claims in the report."""
 
 import numpy as np
 import pennylane as qml
 from pennylane import numpy as pnp
 
-from sphere_qnn.analysis import (
-    ENCODING_GATES,
-    capacity_floor,
-    fourier_check,
-    harmonic_energy,
-    predicted_spectrum,
-    real_sph_harm,
-    sphere_grid,
-)
+from sphere_qnn.analysis import capacity_floor, harmonic_energy, real_sph_harm, sphere_grid
 from sphere_qnn.data import TARGETS, make_dataset, to_cartesian
 from sphere_qnn.models import MODELS, bloch_encode, build_qnode
 
@@ -90,10 +82,3 @@ def test_capacity_floors():
     assert capacity_floor(MODELS["bloch_2"], "xz") < 1e-12
     assert capacity_floor(MODELS["angle_par_general"], "xz") < 1e-12
 
-
-def test_fourier_support_matches_eigenvalue_differences():
-    for name, (n, gens) in ENCODING_GATES.items():
-        omega = [int(round(f)) for f in predicted_spectrum(gens)]
-        coef = fourier_check(n, gens, trials=10)
-        assert np.delete(coef, omega).max() < 1e-12, name
-        assert coef[max(omega)] > 1e-3, name
